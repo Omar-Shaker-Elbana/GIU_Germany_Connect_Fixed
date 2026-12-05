@@ -1,0 +1,90 @@
+@model GIU_Germany_Connect_Web.Models.Course
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Course</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Code" class="control-label"></label>
+                <input asp-for="Code" class="form-control" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Title" class="control-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CreditHours" class="control-label"></label>
+                <input asp-for="CreditHours" class="form-control" />
+                <span asp-validation-for="CreditHours" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Level" class="control-label"></label>
+                <input asp-for="Level" class="form-control" />
+                <span asp-validation-for="Level" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ProgramId" class="control-label"></label>
+                <input asp-for="ProgramId" class="form-control" />
+                <span asp-validation-for="ProgramId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CourseEquivalencies" class="control-label"></label>
+                <input asp-for="CourseEquivalencies" class="form-control" />
+                <span asp-validation-for="CourseEquivalencies" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Program" class="control-label"></label>
+                <input asp-for="Program" class="form-control" />
+                <span asp-validation-for="Program" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Courses" class="control-label"></label>
+                <input asp-for="Courses" class="form-control" />
+                <span asp-validation-for="Courses" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Opps" class="control-label"></label>
+                <input asp-for="Opps" class="form-control" />
+                <span asp-validation-for="Opps" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PrereqCourses" class="control-label"></label>
+                <input asp-for="PrereqCourses" class="form-control" />
+                <span asp-validation-for="PrereqCourses" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Students" class="control-label"></label>
+                <input asp-for="Students" class="form-control" />
+                <span asp-validation-for="Students" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
