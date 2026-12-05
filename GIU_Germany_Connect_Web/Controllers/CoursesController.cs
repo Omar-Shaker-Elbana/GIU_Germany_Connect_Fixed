@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GIU_Germany_Connect_Web.Models;
@@ -6,6 +5,11 @@ using GIU_Germany_Connect_Web.Data;
 
 public class CoursesController : Controller
 {
+    // Only these scalar columns are bound from the form (prevents overposting
+    // of navigation properties such as Students, Opps, PrereqCourses, ...).
+    private const string CreateFields = "Code,Title,CreditHours,Level,ProgramId";
+    private const string EditFields = "CourseId,Code,Title,CreditHours,Level,ProgramId";
+
     private readonly GIUGermanyConnectContext _context;
 
     public CoursesController(GIUGermanyConnectContext context)
@@ -13,22 +17,22 @@ public class CoursesController : Controller
         _context = context;
     }
 
-    // GET: COURSES
-    public async Task<IActionResult> Index()    
+    // GET: Courses
+    public async Task<IActionResult> Index()
     {
-        return View(await _context.Courses.ToListAsync());
+        return View(await _context.Courses.AsNoTracking().OrderBy(c => c.Code).ToListAsync());
     }
 
-    // GET: COURSES/Details/5
-    public async Task<IActionResult> Details(int? courseid)
+    // GET: Courses/Details/5
+    public async Task<IActionResult> Details(int? id)
     {
-        if (courseid == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var course = await _context.Courses
-            .FirstOrDefaultAsync(m => m.CourseId == courseid);
+        var course = await _context.Courses.AsNoTracking()
+            .FirstOrDefaultAsync(m => m.CourseId == id);
         if (course == null)
         {
             return NotFound();
@@ -37,37 +41,44 @@ public class CoursesController : Controller
         return View(course);
     }
 
-    // GET: COURSES/Create
+    // GET: Courses/Create
     public IActionResult Create()
     {
         return View();
     }
 
-    // POST: COURSES/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: Courses/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("CourseId,Code,Title,CreditHours,Level,ProgramId,CourseEquivalencies,Program,Courses,Opps,PrereqCourses,Students")] Course course)
+    public async Task<IActionResult> Create([Bind(CreateFields)] Course course)
     {
         if (ModelState.IsValid)
         {
-            _context.Add(course);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                _context.Add(course);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                // Typically a duplicate course code (UNIQUE) or a ProgramId that does not exist (FK).
+                ModelState.AddModelError(string.Empty,
+                    "Could not save the course. Make sure the code is unique and the Program ID exists.");
+            }
         }
         return View(course);
     }
 
-    // GET: COURSES/Edit/5
-    public async Task<IActionResult> Edit(int? courseid)
+    // GET: Courses/Edit/5
+    public async Task<IActionResult> Edit(int? id)
     {
-        if (courseid == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var course = await _context.Courses.FindAsync(courseid);
+        var course = await _context.Courses.FindAsync(id);
         if (course == null)
         {
             return NotFound();
@@ -75,14 +86,12 @@ public class CoursesController : Controller
         return View(course);
     }
 
-    // POST: COURSES/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: Courses/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? courseid, [Bind("CourseId,Code,Title,CreditHours,Level,ProgramId,CourseEquivalencies,Program,Courses,Opps,PrereqCourses,Students")] Course course)
+    public async Task<IActionResult> Edit(int id, [Bind(EditFields)] Course course)
     {
-        if (courseid != course.CourseId)
+        if (id != course.CourseId)
         {
             return NotFound();
         }
@@ -93,6 +102,7 @@ public class CoursesController : Controller
             {
                 _context.Update(course);
                 await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -100,26 +110,27 @@ public class CoursesController : Controller
                 {
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
+                throw;
             }
-            return RedirectToAction(nameof(Index));
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "Could not save the course. Make sure the code is unique and the Program ID exists.");
+            }
         }
         return View(course);
     }
 
-    // GET: COURSES/Delete/5
-    public async Task<IActionResult> Delete(int? courseid)
+    // GET: Courses/Delete/5
+    public async Task<IActionResult> Delete(int? id)
     {
-        if (courseid == null)
+        if (id == null)
         {
             return NotFound();
         }
 
-        var course = await _context.Courses
-            .FirstOrDefaultAsync(m => m.CourseId == courseid);
+        var course = await _context.Courses.AsNoTracking()
+            .FirstOrDefaultAsync(m => m.CourseId == id);
         if (course == null)
         {
             return NotFound();
@@ -128,23 +139,36 @@ public class CoursesController : Controller
         return View(course);
     }
 
-    // POST: COURSES/Delete/5
+    // POST: Courses/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? courseid)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var course = await _context.Courses.FindAsync(courseid);
-        if (course != null)
+        var course = await _context.Courses.FindAsync(id);
+        if (course == null)
         {
-            _context.Courses.Remove(course);
+            return RedirectToAction(nameof(Index));
         }
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            _context.Courses.Remove(course);
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // The course is still referenced (prerequisites, opportunities, equivalencies, students).
+            _context.ChangeTracker.Clear();
+            ModelState.AddModelError(string.Empty,
+                "This course cannot be deleted because other records still reference it.");
+            return View("Delete", course);
+        }
+
         return RedirectToAction(nameof(Index));
     }
 
-    private bool CourseExists(int? courseid)
+    private bool CourseExists(int id)
     {
-        return _context.Courses.Any(e => e.CourseId == courseid);
+        return _context.Courses.Any(e => e.CourseId == id);
     }
 }

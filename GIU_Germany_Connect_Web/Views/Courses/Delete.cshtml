@@ -50,55 +50,8 @@
             @Html.DisplayFor(model => model.ProgramId)
         </dd>
     </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CourseEquivalencies)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CourseEquivalencies)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Program)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Program)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Courses)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Courses)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Opps)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Opps)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PrereqCourses)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PrereqCourses)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Students)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Students)
-        </dd>
-    </dl>
-    <form asp-action="Delete">
+    <form asp-action="Delete" asp-route-id="@Model.CourseId">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <input type="hidden" asp-for="CourseId" />
         <input type="submit" value="Delete" class="btn btn-danger" /> |
         <a asp-action="Index">Back to List</a>
